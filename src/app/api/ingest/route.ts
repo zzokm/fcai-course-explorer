@@ -22,7 +22,8 @@ function chunkText(text: string, chunkSize: number): string[] {
 export async function POST(req: Request) {
   // Simple auth to prevent abuse
   const authHeader = req.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.ADMIN_SECRET || "fcai-admin"}`) {
+  const adminSecret = process.env.ADMIN_SECRET;
+  if (!adminSecret || authHeader !== `Bearer ${adminSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
