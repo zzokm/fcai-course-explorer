@@ -1,51 +1,18 @@
 import { streamText, embed } from "ai";
-import { google } from "@ai-sdk/google";
-import { openai } from "@ai-sdk/openai";
-import { createOpenAI } from "@ai-sdk/openai";
-import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { db } from "../../../db";
 import { documents } from "../../../db/schema";
 import { desc, sql } from "drizzle-orm";
-import * as dotenv from "dotenv";
+import { getProviderModel } from "@/lib/ai-provider";
+import { getIsAdvisorContext } from "@/lib/is-study-plan";
 
-dotenv.config({ path: ".env.local" });
-
-// Define the available providers and how to instantiate them with custom keys
-export function getProviderClient(provider: string, apiKey: string, customBaseUrl?: string) {
-  switch (provider) {
-    case "openai":
-      return createOpenAI({ apiKey });
-    case "anthropic":
-      return createAnthropic({ apiKey });
-    case "google":
-      return createGoogleGenerativeAI({ apiKey });
-    case "deepseek":
-    case "openrouter":
-    case "groq":
-    case "mistral":
-    case "cerebras":
-    case "moonshot":
-    case "ollama":
-    case "other":
-      let baseURL = customBaseUrl || "";
-      if (provider === "openrouter") baseURL = "https://openrouter.ai/api/v1";
-      if (provider === "deepseek") baseURL = "https://api.deepseek.com";
-      if (provider === "groq") baseURL = "https://api.groq.com/openai/v1";
-      if (provider === "mistral") baseURL = "https://api.mistral.ai/v1";
-      if (provider === "cerebras") baseURL = "https://api.cerebras.ai/v1";
-      if (provider === "moonshot") baseURL = "https://api.moonshot.cn/v1";
-      if (provider === "ollama") baseURL = customBaseUrl || "https://ollama.com/v1";
-      
-      return createOpenAI({ apiKey, baseURL: baseURL || undefined });
-    default:
-      return createOpenAI({ apiKey, baseURL: customBaseUrl || undefined });
-  }
-}
+const isStudyPlanContext = getIsAdvisorContext();
 
 export async function POST(req: Request) {
   const { messages } = await req.json();
-  const lastMessage = messages[messages.length - 1];
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return Response.json({ error: "A message is required." }, { status: 400 });
+  }
 
   // BYOK headers
   const provider = req.headers.get("x-provider") || "openai";
@@ -54,54 +21,53 @@ export async function POST(req: Request) {
   const customBaseUrl = req.headers.get("x-base-url") || undefined;
   const adminPin = req.headers.get("x-admin-pin");
 
-  if (!apiKey && !adminPin) {
-    return new Response(JSON.stringify({ error: "No API key provided. Please set it in settings." }), { status: 401 });
-  }
-
-  // Admin PIN Bypass
-  let actualApiKey = apiKey || "";
-  if (process.env.ADMIN_PIN && adminPin === process.env.ADMIN_PIN && provider === "google") {
-    actualApiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY as string;
+  const embeddingKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY;
+  const useAdminKey = provider === "google" && process.env.ADMIN_PIN && adminPin === process.env.ADMIN_PIN;
+  const actualApiKey = useAdminKey ? embeddingKey || apiKey : apiKey;
+  if (!actualApiKey) {
+    return Response.json({ error: "No API key provided. Please set it in settings." }, { status: 401 });
   }
 
   try {
     let contextText = "";
     
-    try {
-      // 1. Generate embedding for the recent chat context using the Server's Google Gemini API key
-      const contextMessages = messages.slice(-3).map((m: any) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join("\n");
-      const { embedding } = await embed({
-        model: google.textEmbeddingModel("gemini-embedding-001"),
-        value: contextMessages,
-      });
+    if (process.env.DATABASE_URL && embeddingKey) {
+      try {
+        // 1. Generate embedding for the recent chat context using the Server's Google Gemini API key
+        const contextMessages = messages.slice(-3).map((m: any) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join("\n");
+        const { embedding } = await embed({
+          model: createGoogleGenerativeAI({ apiKey: embeddingKey }).embeddingModel("gemini-embedding-001"),
+          value: contextMessages,
+        });
 
-      // 2. Perform similarity search in pgvector
-      const similarity = sql<number>`1 - (${documents.embedding} <=> ${JSON.stringify(embedding)}::vector)`;
-      const similarDocs = await db
-        .select({
-          content: documents.content,
-          similarity,
-        })
-        .from(documents)
-        .orderBy((t) => desc(t.similarity))
-        .limit(5);
+        // 2. Perform similarity search in pgvector
+        const similarity = sql<number>`1 - (${documents.embedding} <=> ${JSON.stringify(embedding)}::vector)`;
+        const similarDocs = await db
+          .select({
+            content: documents.content,
+            similarity,
+          })
+          .from(documents)
+          .orderBy((t) => desc(t.similarity))
+          .limit(5);
 
-      // 3. Construct the context for the LLM
-      if (similarDocs.length > 0) {
-        contextText = similarDocs.map((doc) => doc.content).join("\n\n---\n\n");
+        // 3. Construct the context for the LLM
+        if (similarDocs.length > 0) {
+          contextText = similarDocs.map((doc) => doc.content).join("\n\n---\n\n");
+        }
+      } catch (e: unknown) {
+        console.warn("RAG skipped due to DB/Embedding error (Local mode):", e instanceof Error ? e.message : e);
       }
-    } catch (e: unknown) {
-      console.warn("RAG skipped due to DB/Embedding error (Local mode):", e instanceof Error ? e.message : e);
     }
-    
+
     const systemPrompt = `You are an official Academic Advisor Chatbot for the Faculty of Computers and Artificial Intelligence (FCAI).
     
     CRITICAL INSTRUCTIONS FOR YOUR RESPONSES:
     1. FORMATTING: Use Markdown extensively! Use **bold text** to highlight key terms, bullet points for lists, and multiple paragraphs (double newlines) to cleanly separate ideas. Your response must be extremely readable.
     2. TONE: Friendly, clear, and conversational.
     3. GREETINGS: Get straight to the point. Do NOT start every message with a greeting. Only use greetings if it is the very first message in the conversation or if the user explicitly greets you.
-    4. ACCURACY: Answer the user's questions based ONLY on the following official context from the bylaws and course data.
-    5. UNKNOWN INFO: If the answer is not contained in the context, clearly state that you do not know or cannot find it in the official documents. Do NOT make up information.
+    4. ACCURACY: Answer from the supplied bylaws and course data. Use the student-supplied IS study plan for term offerings and identify it as registration guidance. Use bylaws for official requirements.
+    5. UNKNOWN INFO: If the answer is not contained in the context, clearly state that you do not have the information in your sources. Do NOT make up information.
     6. COURSE CODES: Whenever you mention a course name, you MUST append its course code in parentheses next to it (e.g., "Database Management Systems (IS312)"). Do NOT format them as markdown links, just provide the text and the code.
     7. DO NOT VOLUNTEER MINIMUM GPAS: Do NOT bring up, list, or mention department minimum GPAs or cutoff scores unless the user explicitly asks about GPAs, department minimums, or whether their GPA qualifies them for a major. When answering questions about course descriptions, prerequisites, bylaws, careers, or majors in general, answer directly without bringing up minimum GPAs. Stop wasting tokens discussing minimums unless asked.
     
@@ -120,16 +86,20 @@ export async function POST(req: Request) {
     If the user explicitly asks about their GPA eligibility: Compare their GPA against this table and concisely list which majors they qualify for.
     </MINIMUM_GPA_REFERENCE>
 
+    <IS_STUDY_PLAN>
+    ${isStudyPlanContext}
+    </IS_STUDY_PLAN>
+
     <CONTEXT>
     ${contextText}
     </CONTEXT>`;
 
 
     // 4. Call the selected provider using BYOK (or Admin bypassed key)
-    const customProvider = getProviderClient(provider, actualApiKey, customBaseUrl);
+
     
     const result = await streamText({
-      model: customProvider(modelName),
+      model: getProviderModel(provider, modelName, actualApiKey, customBaseUrl),
       system: systemPrompt,
       messages,
       onError: ({ error }) => {

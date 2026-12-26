@@ -1079,6 +1079,7 @@ export function AdvisorChatbot() {
 
       {/* Floating Toggle Button */}
       <motion.button
+        aria-label={isOpen ? "Close academic advisor" : "Open academic advisor"}
         onClick={() => setIsOpen(!isOpen)}
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.95 }}

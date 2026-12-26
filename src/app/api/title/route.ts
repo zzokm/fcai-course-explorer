@@ -1,5 +1,5 @@
 import { generateText } from "ai";
-import { getProviderClient } from "../chat/route";
+import { getProviderModel } from "@/lib/ai-provider";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
@@ -15,10 +15,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "No API key provided." }, { status: 401 });
     }
 
-    const customProvider = getProviderClient(provider, apiKey, customBaseUrl);
 
     const { text } = await generateText({
-      model: customProvider(modelName),
+      model: getProviderModel(provider, modelName, apiKey, customBaseUrl),
       system: "You are a helpful assistant that generates extremely concise, single-line titles (max 4-5 words) for chat sessions based on the user's first request or demeanor. Return ONLY the title text with no quotes, no markdown, and no extra text.",
       prompt: `Generate a title for this user request: "${message}"`,
     });

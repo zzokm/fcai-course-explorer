@@ -1,11 +1,6 @@
 # FCAI Course Explorer & Academic Advisor
 
-<p align="center">
-  <img src="https://img.shields.io/github/stars/zzokm/fcai-course-explorer?style=for-the-badge&color=blue" alt="Stars" />
-  <img src="https://img.shields.io/github/forks/zzokm/fcai-course-explorer?style=for-the-badge&color=green" alt="Forks" />
-</p>
-
-**Live URL**: [https://majors.yehia.dev](https://majors.yehia.dev)
+**Live URL**: [fcai.yehia.dev](https://fcai.yehia.dev)
 
 A comprehensive, beautifully designed platform built for students at the Faculty of Computers and Artificial Intelligence (FCAI). This tool makes navigating complex course prerequisites, exploring different majors, and understanding faculty bylaws significantly easier.
 
@@ -23,15 +18,11 @@ A comprehensive, beautifully designed platform built for students at the Faculty
 - **Understands the Rules**: The AI is fed context regarding FCAI bylaws, minimum GPA requirements, and course details, allowing it to give tailored, accurate academic advice.
 - **Bring Your Own Key (BYOK)**: Connect the advisor securely using your own API keys for providers like OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, DeepSeek, Mistral, Moonshot, Cerebras, or Ollama Cloud!
 
-### 3. State-of-the-art Design
-- **Premium Aesthetics**: Built with a sleek glassmorphism design, fluid micro-animations (Framer Motion), and a responsive layout that feels native on both mobile and desktop.
-- **Dark/Light Mode**: First-class support for both themes to reduce eye strain during late-night studying.
-
 ---
 
 ## 🛠 Tech Stack
 
-- **Framework**: [Next.js](https://nextjs.org/) 16.3.4 (App Router, Turbopack)
+- **Framework**: [Next.js](https://nextjs.org/) 16.5.3 (App Router, Turbopack)
 - **Language**: TypeScript
 - **Styling**: Vanilla CSS (Tailored variables for consistent theming)
 - **Animations**: Framer Motion
@@ -55,8 +46,9 @@ A comprehensive, beautifully designed platform built for students at the Faculty
    Create a `.env.local` file in the root directory.
    *(Optional)* If you wish to enable the server-side embedding logic or admin bypass, set your variables:
    ```env
-   GOOGLE_API_KEY=your_gemini_key
+   GOOGLE_GENERATIVE_AI_API_KEY=your_gemini_key
    ADMIN_PIN=your_secret_pin
+   ADMIN_SECRET=your_ingestion_bearer_token
    DATABASE_URL=your_postgres_db_url
    ```
 

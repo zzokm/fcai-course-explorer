@@ -87,6 +87,7 @@ export function Disclaimer() {
       {isOpen &&
         createPortal(
           <div
+            data-modal-overlay
             style={{
               position: "fixed",
               top: 0,
@@ -105,6 +106,10 @@ export function Disclaimer() {
             onClick={() => setIsOpen(false)}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Disclaimer & Data Sources"
+              className="modal-scroll-content"
               style={{
                 fontFamily: "var(--font-jakarta), system-ui, sans-serif",
                 position: "relative",
@@ -122,6 +127,7 @@ export function Disclaimer() {
             >
               {/* Close */}
               <button
+                aria-label="Close disclaimer"
                 onClick={() => setIsOpen(false)}
                 style={{
                   position: "absolute",

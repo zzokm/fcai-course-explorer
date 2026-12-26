@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { MIN_GRADES } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./card";
-import { ArrowRight, Cpu, Database, DesktopTower, ChartLineUp, AppWindow, Brain } from "@phosphor-icons/react";
+import { ArrowRight, Cpu, Database, DesktopTower, ChartLineUp, Brain } from "@phosphor-icons/react";
 
 export const majors = [
   {
@@ -74,7 +74,7 @@ function MajorCard({ major, index }: { major: typeof majors[0], index: number })
       }}
       style={{ display: 'flex' }}
     >
-      <Link href={`/majors/${major.id}`} style={{ textDecoration: 'none', color: 'inherit', width: '100%', display: 'flex' }}>
+      <Link className="major-card-link" href={`/majors/${major.id}`} style={{ textDecoration: 'none', color: 'inherit', width: '100%', display: 'flex' }}>
         <Card style={{ cursor: 'pointer', width: '100%' }}>
           <CardHeader>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
