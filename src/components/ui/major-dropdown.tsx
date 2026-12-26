@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { CustomDropdown } from "./custom-dropdown";
 
 const majorNames: Record<string, string> = {
-  Computer_Science: "Computer Science",
   Information_Systems: "Information Systems",
   Artificial_Intelligence: "Artificial Intelligence",
-  Decision_Support_and_Operations_Research: "Decision Support & Operations Research",
+  Computer_Science: "Computer Science",
   Information_Technology: "Information Technology",
+  Decision_Support_and_Operations_Research: "Decision Support & Operations Research",
 };
 
 export function MajorDropdown({ currentId }: { currentId: string }) {
@@ -28,12 +28,13 @@ export function MajorDropdown({ currentId }: { currentId: string }) {
         borderRadius: '9999px',
         padding: '0.5rem 1rem',
         fontWeight: 500,
-        width: 'auto'
+        width: '100%',
+        height: '38px'
       }}
       dropdownStyle={{
         minWidth: '200px',
         right: 0,
-        left: 'auto',
+        left: 0,
         borderRadius: '1rem'
       }}
     />

@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { useTheme } from "next-themes";
 
 export function ThemeToggle({ style }: { style?: React.CSSProperties }) {
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => setMounted(true), []);
@@ -69,11 +69,12 @@ export function ThemeToggle({ style }: { style?: React.CSSProperties }) {
       >
         <motion.div
           key={isDark ? "dark" : "light"}
+          style={{ display: 'grid', placeItems: 'center' }}
           initial={{ y: -10, opacity: 0, scale: 0.5 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           transition={{ duration: 0.2 }}
         >
-          {isDark ? <Moon size={16} weight="fill" /> : <Sun size={16} weight="fill" />}
+          {isDark ? <Moon size={16} weight="fill" aria-hidden="true" /> : <Sun size={16} weight="fill" aria-hidden="true" />}
         </motion.div>
       </motion.div>
     </button>

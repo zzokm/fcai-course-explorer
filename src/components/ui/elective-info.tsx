@@ -20,9 +20,10 @@ export function ElectiveInfo({ creditHours }: ElectiveInfoProps) {
   const open = () => {
     if (btnRef.current) {
       const rect = btnRef.current.getBoundingClientRect();
+      const popoverWidth = Math.min(420, window.innerWidth - 32);
       setPos({
         top: rect.bottom + window.scrollY + 8,
-        left: rect.left + window.scrollX,
+        left: Math.max(16, Math.min(rect.left, window.innerWidth - popoverWidth - 16)) + window.scrollX,
       });
     }
     setIsOpen(true);
@@ -92,6 +93,7 @@ export function ElectiveInfo({ creditHours }: ElectiveInfoProps) {
                   </p>
                   <button
                     onClick={() => setIsOpen(false)}
+                    aria-label="Close elective rules"
                     style={{ background: "none", border: "none", cursor: "pointer", color: "var(--foreground)", opacity: 0.5, padding: 0, display: "flex" }}
                   >
                     <X size={16} weight="bold" />

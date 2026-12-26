@@ -1,19 +1,12 @@
 import { MajorBento } from "@/components/ui/major-bento";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { HomeViewport } from "@/components/ui/home-viewport";
 import { Disclaimer } from "@/components/ui/disclaimer";
 import { Star } from "@phosphor-icons/react/dist/ssr";
 
 export default function Home() {
   return (
-    <main style={{ position: 'relative', minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <div className="radial-mesh" />
-      <ThemeToggle />
-      <div style={{ width: '100%', padding: 'clamp(1rem, 2vw, 1.5rem)' }}>
-        <MajorBento />
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '3rem', marginBottom: '1.5rem' }}>
-          <Disclaimer />
-        </div>
-
+    <HomeViewport
+      footer={
         <footer className="author-credits">
           <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>Made by Yehia Elzokm</span>
           <a
@@ -26,7 +19,12 @@ export default function Home() {
             <span>Star on GitHub</span>
           </a>
         </footer>
+      }
+    >
+      <MajorBento />
+      <div className="home-disclaimer">
+        <Disclaimer />
       </div>
-    </main>
+    </HomeViewport>
   );
 }
