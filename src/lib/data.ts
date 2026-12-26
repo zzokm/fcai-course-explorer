@@ -10,19 +10,29 @@ export interface Course {
   id?: number;
 }
 
+export interface CourseSection {
+  title: string;
+  credit_hours: number;
+  courses: Course[];
+}
+
 export interface Major {
   title: string;
   major_requirements: {
     title: string;
     total_credit_hours: number;
-    [key: string]: any;
+    applied_sciences_mandatory?: CourseSection;
+    mandatory?: CourseSection;
+    electives: CourseSection;
+    graduation_project: CourseSection;
+    field_training: CourseSection;
   };
 }
 
 export interface CoursesData {
   university: string;
   faculty: string;
-  program_requirements: any;
+  program_requirements: typeof coursesJson.program_requirements;
   majors: {
     Computer_Science: Major;
     Information_Technology: Major;
@@ -31,6 +41,8 @@ export interface CoursesData {
     Decision_Support_and_Operations_Research: Major;
   };
 }
+
+export type MajorId = keyof CoursesData["majors"];
 
 export function getCoursesData(): CoursesData {
   return coursesJson as any as CoursesData;
