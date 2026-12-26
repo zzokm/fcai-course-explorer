@@ -16,6 +16,7 @@ export function CourseDialog({ open, onClose, title, label, closeLabel, headerDe
 }) {
   const [mounted, setMounted] = useState(false);
   const overlay = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const trigger = useRef<HTMLElement>(null);
 
@@ -28,13 +29,29 @@ export function CourseDialog({ open, onClose, title, label, closeLabel, headerDe
 
   useEffect(() => {
     if (!open) return;
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape" && event.key !== "Tab") return;
       const overlays = document.querySelectorAll("[data-modal-overlay]");
-      if (overlays[overlays.length - 1] === overlay.current) onClose();
+      if (overlays[overlays.length - 1] !== overlay.current) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      const focusable = [...(panel.current?.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, [tabindex]',
+      ) ?? [])].filter((element) => element.tabIndex >= 0 && !element.matches(":disabled") && element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (!panel.current?.contains(active) || active === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
     }
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
 
   if (!mounted) return null;
@@ -45,6 +62,7 @@ export function CourseDialog({ open, onClose, title, label, closeLabel, headerDe
         <div ref={overlay} data-modal-overlay className="course-dialog-overlay">
           <motion.div className="course-dialog-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
+            ref={panel}
             role="dialog"
             aria-modal="true"
             aria-label={label === "Original description" ? `Original description for ${title}` : title}

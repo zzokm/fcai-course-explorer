@@ -645,4 +645,3 @@ export function organizeTopics(source: string, code?: string) {
   if (group) outline.push(group);
   return outline.map(finish);
 }
-

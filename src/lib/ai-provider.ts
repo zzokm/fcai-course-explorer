@@ -26,10 +26,9 @@ export function getProviderModel(provider: string, model: string, apiKey: string
       if (provider === "cerebras") baseURL = "https://api.cerebras.ai/v1";
       if (provider === "moonshot") baseURL = "https://api.moonshot.cn/v1";
       if (provider === "ollama") baseURL = customBaseUrl || "https://ollama.com/v1";
-      
+
       return createOpenAI({ apiKey, baseURL: baseURL || undefined }).chat(model);
     default:
       return createOpenAI({ apiKey, baseURL: customBaseUrl || undefined })(model);
   }
 }
-
