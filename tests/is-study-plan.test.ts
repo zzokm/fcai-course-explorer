@@ -33,13 +33,13 @@ test("IS terms use the requested mandatory courses in alphabetical order", () =>
   ]);
   assert.deepEqual(terms.map(({ mandatory }) => codes(mandatory)), [
     ["CS352", "CS321", "IS332", "IS312", "IS321", "CS341"],
-    ["CS361", "IS341", "IS313", "IS322", "IS333", "IS414"],
+    ["CS361", "IS341", "IS313", "IS322", "IS333"],
     ["CS462", "IS434"],
     ["IS422", "IS414"],
   ]);
-  assert.deepEqual(terms.map(({ mandatoryCredits }) => mandatoryCredits), [18, 18, 6, 6]);
-  assert.deepEqual(terms.map(({ earlyMandatoryCredits }) => earlyMandatoryCredits), [0, 3, 0, 0]);
-  assert.deepEqual(terms[1].earlyMandatory, ["IS414"]);
+  assert.deepEqual(terms.map(({ mandatoryCredits }) => mandatoryCredits), [18, 15, 6, 6]);
+  assert.deepEqual(terms.map(({ earlyMandatoryCredits }) => earlyMandatoryCredits), [0, 0, 0, 0]);
+  assert.equal(terms[1].earlyMandatory, undefined);
   assert.deepEqual(terms[1].earlyElectives, ["IS424"]);
 });
 

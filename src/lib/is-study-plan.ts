@@ -21,8 +21,7 @@ const schedules: TermSchedule[] = [
   {
     level: 3,
     term: 2,
-    mandatory: ["IS341", "IS333", "IS313", "IS322", "CS361", "IS414"],
-    earlyMandatory: ["IS414"],
+    mandatory: ["IS341", "IS333", "IS313", "IS322", "CS361"],
     earlyElectives: ["IS424"],
     unavailableElectives: ["Decision_Support_and_Operations_Research"],
     electives: {
